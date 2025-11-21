@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>야구 ABS 실시간 트래킹</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin: 20px; display: flex; flex-direction: column; align-items: center; }
+        #camera-container {
+            position: relative;
+            width: 640px;
+            max-width: 80vw;
+        }
+        video {
+            width: 100%;
+            height: auto;
+            border: 2px solid #333;
+            border-radius: 6px;
+        }
+        #strikezone-box {
+            position: absolute;
+            top: 30%;
+            left: 40%;
+            width: 20%;
+            height: 40%;
+            border: 3px dashed red;
+            box-sizing: border-box;
+            pointer-events: none; /* 박스는 클릭 방지 */
+            border-radius: 6px;
+        }
+        #tracking-info {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            font-size: 20px;
+            color: #333;
+        }
+        .bso-item {
+            background: #f2f2f2;
+            border-radius: 8px;
+            padding: 15px 25px;
+            box-shadow: 1px 1px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            user-select: none;
+            width: 100px;
+        }
+        .bso-label {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .bso-count {
+            font-size: 26px;
+            color: #007acc;
+        }
+    </style>
+</head>
+<body>
+    <h1>야구 ABS 실시간 트래킹</h1>
+    <div id="camera-container">
+        <video id="webcam" autoplay playsinline></video>
+        <div id="strikezone-box"></div>
+    </div>
+
+    <div id="tracking-info">
+        <div id="ball" class="bso-item" title="볼카운트 클릭"> 
+            <div class="bso-label">볼 (Ball)</div>
+            <div class="bso-count">0</div>
+        </div>
+        <div id="strike" class="bso-item" title="스트라이크 카운트 클릭">
+            <div class="bso-label">스트라이크 (Strike)</div>
+            <div class="bso-count">0</div>
+        </div>
+        <div id="out" class="bso-item" title="아웃 카운트 클릭">
+            <div class="bso-label">아웃 (Out)</div>
+            <div class="bso-count">0</div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('webcam');
+
+        // 웹캠 영상 요청
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+            })
+            .catch(err => {
+                console.error('웹캠 접근 오류:', err);
+                alert('웹캠 접근이 불가능합니다.');
+            });
+
+        // BSO 카운트 초기값
+        const counts = {
+            ball: 0,
+            strike: 0,
+            out: 0
+        };
+
+        // 최대 카운트 제한
+        const maxLimits = {
+            ball: 4,
+            strike: 3,
+            out: 3
+        };
+
+        // 요소 참조
+        const ballDiv = document.getElementById('ball');
+        const strikeDiv = document.getElementById('strike');
+        const outDiv = document.getElementById('out');
+
+        // 카운트 증가 함수(클릭 시)
+        function increaseCount(type) {
+            counts[type]++;
+            if (counts[type] > maxLimits[type]) {
+                counts[type] = 0;
+            }
+            updateDisplay();
+        }
+
+        // 화면에 카운트 업데이트
+        function updateDisplay() {
+            ballDiv.querySelector('.bso-count').textContent = counts.ball;
+            strikeDiv.querySelector('.bso-count').textContent = counts.strike;
+            outDiv.querySelector('.bso-count').textContent = counts.out;
+        }
+
+        // 클릭 이벤트 설정
+        ballDiv.addEventListener('click', () => increaseCount('ball'));
+        strikeDiv.addEventListener('click', () => increaseCount('strike'));
+        outDiv.addEventListener('click', () => increaseCount('out'));
+
+        // 초기 표시
+        updateDisplay();
+    </script>
+</body>
+</html>
